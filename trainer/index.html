@@ -159,6 +159,7 @@ select { font: inherit; font-size: 14px; color: var(--ink); background: var(--sh
 .chip { font: 600 12px/1 var(--body); padding: 5px 8px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); color: var(--muted); }
 .chip.ref { font-family: var(--mono); font-weight: 500; }
 .chip.marks { background: var(--ink); color: var(--sheet); border-color: var(--ink); }
+.chip.def { color: var(--com); border-color: var(--com); font-weight: 600; }
 .chip.last-right { color: var(--ok); border-color: var(--ok); }
 .chip.last-aided { color: var(--warn); border-color: var(--warn); }
 .chip.last-wrong { color: var(--bad); border-color: var(--bad); }
@@ -423,7 +424,7 @@ const LEVEL_DEFS = [
     desc: "Limited money, people and time. Build a plan within the budget: non-negotiables first, then (reach × severity × value) ÷ effort. Your plan is compared with a model plan, item by item." },
   { key: "explain", name: "Explain", sub: "Short answers, by hand", book: "closed", label: "Closed book",
     desc: "Close the guides. Write the answer the way you would on the test, then mark it against the key points a grader looks for." },
-  { key: "case", name: "Case study", sub: "Multi-part analysis, 10–12 marks", book: "closed", label: "Closed book",
+  { key: "case", name: "Case study", sub: "Multi-part scenario, like the long answer", book: "closed", label: "Closed book",
     desc: "The test's case-study style: a scenario, then several bulleted parts. Answer each part in its own paragraph using the six moves (Who · Why · Cost · Fix · Risk · Measure), then mark yourself part by part." },
   { key: "mock", name: "Mock test", sub: "Timed paper drawn fresh from the bank", book: "closed", label: "Closed book",
     desc: "Test conditions: a timer, multiple choice, short answers and a case study, drawn fresh from the bank each time so no two sittings are the same." },
@@ -633,7 +634,8 @@ function renderHome(wrap) {
       h("div", { class: "h" }, h("span", null, "The final test"), h("span", { class: "muted small" }, "from the syllabus & prep guide")),
       h("dt", null, "Weight"), h("dd", null, "25% of the course grade"),
       h("dt", null, "Case"), h("dd", null, "The Tim Hortons mobile app, 15 areas"),
-      h("dt", null, "Marked on"), h("dd", null, "Applying ideas, not reciting definitions"),
+      h("dt", null, "Format"), h("dd", null, "15 multiple choice · 10 short answers · 1 long answer: 60 marks"),
+      h("dt", null, "Marked on"), h("dd", null, "Applying ideas: even a definition needs an example"),
       h("dt", null, "Practice"), h("dd", null, `${done} of ${total} items attempted`))));
   wrap.append(h("div", { class: "section-h" }, h("h2", null, "Pick your bank"), h("p", null, "Each tab has its own levels, topics, guides and mock tests.")));
   const grid = h("div", { class: "exams" });
@@ -770,7 +772,7 @@ function renderLevel(wrap, l) {
 }
 function metaRow(q, l, n, extra) {
   const s = st(q.id);
-  const row = h("div", { class: "q-meta" }, h("span", { class: "q-num" }, `Q${n}`), topicsOf(q).map((k) => h("span", { class: "chip" }, topicName(l.tab, k))));
+  const row = h("div", { class: "q-meta" }, h("span", { class: "q-num" }, `Q${n}`), topicsOf(q).map((k) => h("span", { class: "chip" }, topicName(l.tab, k))), q.def ? h("span", { class: "chip def" }, "Definition") : null);
   const marks = q.parts ? caseMarks(q) : q.marks;
   if (marks) row.append(h("span", { class: "chip marks" }, `${marks} mark${marks > 1 ? "s" : ""}`));
   if (q.ref) {
@@ -1016,10 +1018,19 @@ function drawSpread(pool, n, seed) {
   while (out.length < n && queues.some((x) => x.length)) for (const qu of queues) { if (out.length >= n) break; if (qu.length) out.push(qu.shift()); }
   return out.map((q) => q.id);
 }
-const shortPool = (b, m) => b.explain.filter((q) => q.marks <= (m.maxShort || 3));
+const shortPool = (b, m) => b.explain.filter((q) => (m.shortMarks ? q.marks === m.shortMarks : q.marks <= (m.maxShort || 3)));
+const caseLabel = (m) => m.caseLabel || "Case study";
+/* short answers: draw.defs definitions, the rest spread across topics, then mixed together */
+function drawShort(b, m, seed) {
+  const pool = shortPool(b, m); const n = m.draw.explain || 0; const d = Math.min(m.draw.defs || 0, n);
+  if (!d) return drawSpread(pool, n, seed);
+  const defs = drawSpread(pool.filter((q) => q.def), d, seed + ":d");
+  const rest = drawSpread(pool.filter((q) => !q.def), n - d, seed + ":r");
+  return shuffle(defs.concat(rest), seed + ":mix");
+}
 function drawPaper(tab, m, seed) {
   const b = bankOf(tab);
-  return { mcq: drawSpread(b.mcq, m.draw.mcq || 0, seed + ":m"), explain: drawSpread(shortPool(b, m), m.draw.explain || 0, seed + ":e"), case: drawSpread(b.case, m.draw.case || 0, seed + ":c") };
+  return { mcq: drawSpread(b.mcq, m.draw.mcq || 0, seed + ":m"), explain: drawShort(b, m, seed + ":e"), case: drawSpread(b.case, m.draw.case || 0, seed + ":c") };
 }
 function paperOf(tab, sit) {
   const b = bankOf(tab); const find = (arr, id) => arr.find((x) => x.id === id);
@@ -1030,6 +1041,11 @@ function planMax(tab, m) {
   const b = bankOf(tab); const sp = shortPool(b, m);
   const avg = (arr, f) => (arr.length ? arr.reduce((a, q) => a + f(q), 0) / arr.length : 0);
   return Math.round((m.draw.mcq || 0) * mcqMarks(m) + (m.draw.explain || 0) * avg(sp, (q) => q.marks) + (m.draw.case || 0) * avg(b.case, caseMarks));
+}
+/* "about" only when the drawn items' marks can vary */
+function marksFixed(tab, m) {
+  const b = bankOf(tab); const same = (arr) => new Set(arr).size <= 1;
+  return (!m.draw.explain || same(shortPool(b, m).map((q) => q.marks))) && (!m.draw.case || same(b.case.map(caseMarks)));
 }
 function renderMock(wrap, tab, l) {
   clearInterval(timerInt);
@@ -1045,9 +1061,9 @@ function renderMock(wrap, tab, l) {
     const done = S.mock[m.id] && S.mock[m.id].submitted;
     const rows = h("dl", { class: "rows" }, h("dt", null, "Time"), h("dd", null, `${m.minutes || 90} minutes, starts when you press Start`));
     if (m.draw.mcq) rows.append(h("dt", null, "Part A"), h("dd", null, `Multiple choice: ${m.draw.mcq} × ${mcqMarks(m)} marks`));
-    if (m.draw.explain) rows.append(h("dt", null, "Part B"), h("dd", null, `Short answer: ${m.draw.explain} questions`));
-    if (m.draw.case) rows.append(h("dt", null, "Part C"), h("dd", null, `Case study: ${m.draw.case} × about ${Math.round(planMax(tab, Object.assign({}, m, { draw: { case: 1 } })))} marks`));
-    rows.append(h("dt", null, "Total"), h("dd", null, `about ${planMax(tab, m)} marks`));
+    if (m.draw.explain) rows.append(h("dt", null, "Part B"), h("dd", null, `Short answer: ${m.draw.explain} ${m.shortMarks ? `× ${m.shortMarks} marks` : "questions"}${m.draw.defs ? `, ${m.draw.defs} of them definitions` : ""}`));
+    if (m.draw.case) rows.append(h("dt", null, "Part C"), h("dd", null, `${caseLabel(m)}: ${m.draw.case} × ${new Set(bankOf(tab).case.map(caseMarks)).size <= 1 ? "" : "about "} ${Math.round(planMax(tab, Object.assign({}, m, { draw: { case: 1 } })))} marks`));
+    rows.append(h("dt", null, "Total"), h("dd", null, `${marksFixed(tab, m) ? "" : "about "}${planMax(tab, m)} marks`));
     pick.append(h("section", { class: "cover" },
       h("h2", null, m.title), m.note ? h("p", null, m.note) : null, rows,
       hist.length ? h("ol", { class: "history" }, hist.slice(-4).map((x) => h("li", null, `${new Date(x.date).toLocaleDateString(undefined, { month: "short", day: "numeric" })}: ${x.score} / ${x.max} (${Math.round((x.score / x.max) * 100)}%)`))) : h("p", { class: "small muted" }, "Not taken yet. Every sitting draws a fresh paper."),
@@ -1087,11 +1103,11 @@ function mockSitting(wrap, tab, m) {
     wrap.append(h("div", { class: "part-h" }, "Part B: Short answer", h("small", null, `${p.explain.reduce((a, q) => a + q.marks, 0)} marks`)));
     p.explain.forEach((q, i) => {
       const ta = paperArea({ id: "app-mock-" + q.id, class: "paper", "aria-label": `Answer B${i + 1}`, value: sit.answers[q.id] || "" }, (val) => { sit.answers[q.id] = val; save(); });
-      wrap.append(h("article", { class: "sheet" }, h("div", { class: "q-meta" }, h("span", { class: "q-num" }, `B${i + 1}`), h("span", { class: "chip marks" }, `${q.marks} marks`)), h("div", { class: "q-text", html: q.q }), ta));
+      wrap.append(h("article", { class: "sheet" }, h("div", { class: "q-meta" }, h("span", { class: "q-num" }, `B${i + 1}`), h("span", { class: "chip marks" }, `${q.marks} marks`), q.def ? h("span", { class: "chip def" }, "Definition") : null), h("div", { class: "q-text", html: q.q }), ta));
     });
   }
   if (p.case.length) {
-    wrap.append(h("div", { class: "part-h" }, "Part C: Case study", h("small", null, `${p.case.reduce((a, q) => a + caseMarks(q), 0)} marks`)));
+    wrap.append(h("div", { class: "part-h" }, `Part C: ${caseLabel(m)}`, h("small", null, `${p.case.reduce((a, q) => a + caseMarks(q), 0)} marks`)));
     p.case.forEach((q, i) => {
       const sheet = h("article", { class: "sheet" }, h("div", { class: "q-meta" }, h("span", { class: "q-num" }, `C${i + 1}`), h("span", { class: "chip marks" }, `${caseMarks(q)} marks`)),
         briefBlock(tab, q, true), q.title ? h("h2", { style: "font-size:26px;text-transform:uppercase" }, q.title) : null, h("div", { class: "scenario", html: q.scenario }), q.q ? h("div", { class: "q-text", html: q.q }) : null);
@@ -1148,14 +1164,14 @@ function mockGrading(wrap, tab, m, l) {
       const ans = sit.answers[q.id] || "";
       const spotted = detectPoints(ans, q.points);
       if (!g.ticks[q.id]) g.ticks[q.id] = spotted.slice();
-      wrap.append(h("article", { class: "sheet" }, h("div", { class: "q-meta" }, h("span", { class: "q-num" }, `B${i + 1}`), h("span", { class: "chip marks" }, `${q.marks} marks`), q.ref ? h("span", { class: "chip ref" }, `Guide: ${q.ref}`) : null),
+      wrap.append(h("article", { class: "sheet" }, h("div", { class: "q-meta" }, h("span", { class: "q-num" }, `B${i + 1}`), h("span", { class: "chip marks" }, `${q.marks} marks`), q.def ? h("span", { class: "chip def" }, "Definition") : null, q.ref ? h("span", { class: "chip ref" }, `Guide: ${q.ref}`) : null),
         h("div", { class: "q-text", html: q.q }), h("div", { class: "answerbox" }, ans.trim() || "(blank)"),
         pointsList(q.points, g.ticks[q.id], spotted, (k, val) => { g.ticks[q.id][k] = val; upd(); }),
         h("div", { class: "model" }, h("div", { class: "model-h" }, "Model answer"), h("div", { html: q.model }))));
     });
   }
   if (p.case.length) {
-    wrap.append(h("div", { class: "part-h" }, "Part C: Case study"));
+    wrap.append(h("div", { class: "part-h" }, `Part C: ${caseLabel(m)}`));
     p.case.forEach((q, i) => {
       const sheet = h("article", { class: "sheet" }, h("div", { class: "q-meta" }, h("span", { class: "q-num" }, `C${i + 1}`), h("span", { class: "chip marks" }, `${caseMarks(q)} marks`), q.ref ? h("span", { class: "chip ref" }, `Guide: ${q.ref}`) : null),
         q.title ? h("h2", { style: "font-size:26px;text-transform:uppercase" }, q.title) : null, h("details", null, h("summary", { class: "small muted" }, "Show the scenario again"), h("div", { class: "scenario", html: q.scenario })));
@@ -1224,7 +1240,7 @@ window.__selfTest = () => {
     for (const q of b.case) q.parts.forEach((p, i) => checkPoints(q.id + "(" + "abcdefgh"[i] + ")", p.points, p.marks, p.model));
     for (const m of b.mock) {
       if (seen.has(m.id)) bad(m.id, "duplicate mock id"); seen.add(m.id);
-      if ((m.draw.mcq || 0) > b.mcq.length || (m.draw.explain || 0) > shortPool(b, m).length || (m.draw.case || 0) > b.case.length) bad(m.id, "mock draws more items than the bank holds");
+      if ((m.draw.mcq || 0) > b.mcq.length || (m.draw.explain || 0) > shortPool(b, m).length || (m.draw.defs || 0) > shortPool(b, m).filter((q) => q.def).length || (m.draw.explain || 0) - (m.draw.defs || 0) > shortPool(b, m).filter((q) => !q.def).length || (m.draw.case || 0) > b.case.length) bad(m.id, "mock draws more items than the bank holds");
       const p = drawPaper(tab, m, "selftest");
       if (p.mcq.length !== (m.draw.mcq || 0) || p.explain.length !== (m.draw.explain || 0) || p.case.length !== (m.draw.case || 0)) bad(m.id, "mock draw came up short");
     }

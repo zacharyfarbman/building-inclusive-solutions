@@ -64,7 +64,11 @@ for (const [tab, b] of Object.entries(banks)) {
   for (const q of b.case) q.parts.forEach((p, i) => checkPoints(`${q.id}(${"abcdefgh"[i]})`, p.points, p.marks, p.model));
   for (const m of b.mock) {
     if (seen.has(m.id)) bad(tab, m.id, "duplicate mock id"); seen.add(m.id);
-    const shorts = b.explain.filter((q) => q.marks <= (m.maxShort || 3)).length;
+    const pool = b.explain.filter((q) => (m.shortMarks ? q.marks === m.shortMarks : q.marks <= (m.maxShort || 3)));
+    const shorts = pool.length;
+    const defs = pool.filter((q) => q.def).length;
+    if ((m.draw.defs || 0) > defs || (m.draw.explain || 0) - (m.draw.defs || 0) > shorts - defs) bad(tab, m.id, "not enough definition / other short answers for draw.defs");
+    if (m.caseMarks && b.case.some((q) => q.parts.reduce((a, p) => a + p.marks, 0) !== m.caseMarks)) bad(tab, m.id, `every case should total ${m.caseMarks} marks`);
     if ((m.draw.mcq || 0) > b.mcq.length || (m.draw.explain || 0) > shorts || (m.draw.case || 0) > b.case.length) bad(tab, m.id, "mock draws more than the bank holds");
   }
   // coverage: every topic should appear at some level

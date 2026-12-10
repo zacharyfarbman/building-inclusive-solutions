@@ -12,18 +12,29 @@
 
 #show: guide.with(
   title: "Final Case: The Tim Hortons App",
-  subtitle: "All 15 final-test areas applied to one case, a six-move method for case answers, a fully worked answer, and the traps that cost marks",
+  subtitle: "All 15 final-test areas applied to one case, a six-move method for case answers, a fully worked 10-mark answer, and the traps that cost marks",
   accent: c-case,
   intro: callout("What the final asks for", c-key)[
-    *Case study: Tim Hortons Mobile App.* You'll think as a *business decision-maker* designing an inclusive digital product for Canada's diverse population, across 15 areas. The course's own warning: *"Do not simply memorize definitions. Be prepared to recommend design decisions, challenge business assumptions, identify unintended consequences and justify your recommendations from both a commercial and an inclusion perspective."* Section 1 gives you a method that hits all four, every time.
+    *Case study: Tim Hortons Mobile App.* You'll think as a *business decision-maker* designing an inclusive digital product for Canada's diverse population, across 15 areas. The course's own warning: *"Do not simply memorize definitions. Be prepared to recommend design decisions, challenge business assumptions, identify unintended consequences and justify your recommendations from both a commercial and an inclusion perspective."* The six-move answer (page 3) hits all four, every time.
   ],
 )
 
 #set heading(numbering: none)
 
+= The paper
+
+*60 marks in 110 minutes*, a little under 2 minutes a mark. A sensible split: about 25 minutes for Part A, 40 for Part B, 25 for Part C, and 20 to spare for reading and checking.
+
+#cards(
+  ([Part A · 30 marks], [*15 multiple choice*, 2 marks each. Read every option: the distractors are absolutes, single-lens answers and "remove it for everyone".]),
+  ([Part B · 20 marks], [*10 short answers*, 2 marks each. *Some ask for a definition*: one mark for the definition, one for a Tims example or why it matters.]),
+  ([Part C · 10 marks], [*1 long answer*: a case like this guide's, with bullets. Answer each bullet in its own paragraph using the six moves below.]),
+  color: c-case,
+)
+
 = The six-move answer
 
-Every case question, from a 2-mark short answer to a 12-mark analysis, is answered with some or all of these moves:
+Every case question, from a 2-mark short answer to the 10-mark long answer, is answered with some or all of these moves:
 
 #table(
   columns: (auto, auto, 1fr),
@@ -41,7 +52,7 @@ Every case question, from a 2-mark short answer to a 12-mark analysis, is answer
 ]
 
 #tip[
-  For a *2-mark* question, two moves are usually enough (e.g. *Why* + *Fix*, or *Who* + *Cost*). For a *12-mark* question with bullets, answer *each bullet* with its own short paragraph, in the order given, and use all six moves across them. Label your paragraphs with the bullet's words so the grader can tick them.
+  For a *2-mark* question, two moves are usually enough (e.g. *Why* + *Fix*, or *Who* + *Cost*). For the *10-mark* long answer with bullets, answer *each bullet* with its own short paragraph, in the order given, and use all six moves across them. Label your paragraphs with the bullet's words so the grader can tick them.
 ]
 
 #selftest[
@@ -388,11 +399,11 @@ Conflicts in the scenario: the *AI drive-through* (labour savings vs human conne
 
 = A fully worked case answer
 
-#case("Practice question (12 marks)")[
+#case("Practice question (10 marks)")[
   Tim Hortons plans to move its annual cup contest and its best weekly offers *entirely into the app*, require an account with SMS verification, and use purchase history to target offers. Leadership expects more downloads and better data. Evaluate the plan and recommend improvements. In your response:
   - identify two groups who could be excluded and the assumptions behind it (2);
-  - explain the commercial and inclusion consequences (3);
-  - recommend changes that balance business goals and inclusion (3);
+  - explain the commercial and inclusion consequences (2);
+  - recommend changes that balance business goals and inclusion (2);
   - identify one unintended consequence of your recommendation and how to manage it (2);
   - explain how you would measure success (2).
 ]

@@ -36,7 +36,7 @@ Free, student-made study material for a course on **diversity, equity, inclusion
 | | What it is | Best for |
 |---|---|---|
 | 📄 **[Study guides](#study-guides)** | Typst-built PDFs: concise notes, the class stories as evidence, commercial-vs-inclusion "two lenses" boxes, weak-vs-strong answer comparisons, a self-test after every section, and a one-page summary sheet | Learning a topic and reviewing it the night before |
-| 🧪 **[Trainer](https://zacharyfarbman.github.io/building-inclusive-solutions/trainer/)** | A single-page web app with two tabs, the final case and the Weeks 1–8 foundations, and 184 practice items. Case-style levels judge every choice through both lenses, and each mock test is drawn fresh from the bank | Turning "I know the definition" into "I can argue a recommendation" |
+| 🧪 **[Trainer](https://zacharyfarbman.github.io/building-inclusive-solutions/trainer/)** | A single-page web app with two tabs, the final case and the Weeks 1–8 foundations, and 205 practice items. Case-style levels judge every choice through both lenses, and each mock test is drawn fresh from the bank | Turning "I know the definition" into "I can argue a recommendation" |
 
 ## How to study with this kit
 
@@ -61,7 +61,7 @@ Click a guide to read or download the PDF.
 | 2 | 🟩 **[Accessible & Inclusive Design](guides/02-accessible-design.pdf)** | Usability vs accessibility vs inclusion, the four forms of variability and the persona spectrum, Microsoft's framework, WCAG and Canadian law, testing beyond scans, **DEIA audits** and remediation plans, the lifecycle and inclusive research, ArriveCAN, TTC/Presto, diverse teams | 21 | 31 |
 | 3 | ⬛ **[Algorithms, AI & Privacy](guides/03-algorithms-ai-privacy.pdf)** | Algorithmic bias, proxies and signals, the professor's five considerations, personalization and targeted promotions, AI risks and data poisoning, governance and trust, OCAP®, and how authentication and data collection include or exclude | 15 | 18 |
 | 4 | 🟧 **[The Business of Inclusion](guides/04-business-of-inclusion.pdf)** | The business case, the class stories as evidence, the average-customer trap, digital and economic exclusion, **CapEx/OpEx, ROI and break-even**, prioritizing on a budget, measuring inclusion, the cost of exclusion, ethics vs profit | 16 | 22 |
-| 5 | 🟦 **[Final Case: The Tim Hortons App](guides/05-tim-hortons-case.pdf)** | All **15 final-test areas** applied to one case, each with both lenses, a recommendation, an unintended consequence and a measure; the six-move answer method; a fully worked 12-mark answer; the traps that cost marks | 22 | 19 |
+| 5 | 🟦 **[Final Case: The Tim Hortons App](guides/05-tim-hortons-case.pdf)** | All **15 final-test areas** applied to one case, each with both lenses, a recommendation, an unintended consequence and a measure; the six-move answer method; the final's paper layout; a fully worked 10-mark long answer; the traps that cost marks | 22 | 19 |
 
 <p align="center">
   <img src="docs/images/guide-page-tims.png" alt="A sample page from the Tim Hortons case guide: an area's recommend / watch for / measure table, a self-test, and the business-case area" width="560">
@@ -86,9 +86,9 @@ The tab bar has one tab per bank: **Final: Tims case** (the 15 exam areas) and *
 | 2 | **Diagnose** | A scenario and a list of claims: tick the real problems, skip the red herrings | 10 | 3 |
 | 3 | **Decide** | Choose a recommendation; every option is then judged through the **commercial** and **inclusion** lenses | 15 | 5 |
 | 4 | **Prioritize** | Spend a fixed budget on inclusive features; your plan is compared with a model plan, item by item | 4 | – |
-| 5 | **Explain** | Short answers, marked against a grader's key points | 30 | 22 |
-| 6 | **Case study** | A scenario with bulleted parts (10–12 marks), marked part by part | 6 | 3 |
-| 7 | **Mock test** | A timed paper of multiple choice, short answers and a case study, **drawn fresh from the bank** every sitting | 2 | 1 |
+| 5 | **Explain** | Short answers, marked against a grader's key points, including 2-mark **definitions** (tagged) | 51 | 22 |
+| 6 | **Case study** | A scenario with bulleted parts, marked part by part. On the final tab each is a 10-mark long answer: five 2-mark bullets | 6 | 3 |
+| 7 | **Mock test** | A timed paper **drawn fresh from the bank** every sitting. The final tab's *Final exam paper* matches the final's layout: 15 multiple choice × 2, 10 short answers × 2 (3 of them definitions) and one 10-mark long answer, 60 marks in 110 minutes. Plus a short-answer drill and a long-answer sprint | 3 | 1 |
 
 <p align="center">
   <img src="docs/images/trainer-decide.png" alt="The Decide level: four recommendations, each judged Best, Defensible or Weak, with a commercial-lens and inclusion-lens explanation" width="720">

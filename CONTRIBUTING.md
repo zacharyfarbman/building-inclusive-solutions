@@ -198,7 +198,9 @@ Every `must` is also a `pick`; musts and the model plan must each fit the budget
   model: "<p>Model answer</p>" }
 ```
 
-`P(text, keywords, min)` is a helper defined at the top of each bank: a point is "spotted" when at least `min` (default 1) of its keyword regexes match the student's answer (case-insensitive). `marks` must equal the number of points, and **the model answer must trigger every point**; the checker enforces both. The mock tests draw short answers with `marks` ≤ the mock's `maxShort` (default 3).
+`P(text, keywords, min)` is a helper defined at the top of each bank: a point is "spotted" when at least `min` (default 1) of its keyword regexes match the student's answer (case-insensitive). `marks` must equal the number of points, and **the model answer must trigger every point**; the checker enforces both. The mock tests draw short answers with `marks` ≤ the mock's `maxShort` (default 3), or exactly `shortMarks` when it is set.
+
+Add `def: true` to a 2-mark **definition** question (mark 1: the definition; mark 2: a Tims example or why it matters). It gets a "Definition" tag, and a mock's `draw.defs` puts that many definitions in Part B.
 
 ### `case` (multi-part case study)
 
@@ -213,14 +215,18 @@ Every `must` is also a `pick`; musts and the model plan must each fit the budget
   ] }
 ```
 
-Each part follows the `explain` rules. Aim for 10–12 marks across parts that walk the six moves: Who · Why · Cost · Fix · Risk · Measure.
+Each part follows the `explain` rules. On the final tab every case is the final's **10-mark long answer**: five 2-mark parts that walk the six moves (Who · Why · Cost · Fix · Risk · Measure). The final mock's `caseMarks: 10` makes the checker enforce it.
 
 ### `mock` (timed paper)
 
 ```js
-{ id: "th-mock-full", title: "Full paper", minutes: 90, mcqMarks: 2, maxShort: 3,
+{ id: "th-mock-full", title: "Final exam paper", minutes: 90,
+  mcqMarks: 2,                      // marks per multiple-choice question
+  shortMarks: 2,                    // Part B draws only short answers worth exactly this (or use maxShort)
+  caseMarks: 10,                    // checker: every case in the bank must total this
+  caseLabel: "Long answer (case)",  // Part C's name on the paper
   note: "One line shown on the cover",
-  draw: { mcq: 15, explain: 6, case: 1 } }
+  draw: { mcq: 15, explain: 10, defs: 3, case: 1 } }   // defs: how many of the short answers are definitions
 ```
 
 Each sitting draws a fresh paper from the bank, spread across topics. The draw can't ask for more items than the bank holds.
